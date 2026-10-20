@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Immortal Fight Night Top 8</title>
+    <style>
+        body {
+            margin: 0;
+            background: #000;
+        }
+
+        #canvas {
+            position: relative;
+            display: inline-block;
+        }
+
+        #canvas img {
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        /* The first image stays in flow to size the canvas (below), and an inline
+           image picks up a few pixels of baseline gap underneath it. That made the
+           canvas 1084px tall instead of 1080: every top:% resolved against the
+           wrong height, and the extra strip showed as a black bar under the
+           artwork. display:block removes the gap. */
+        #canvas img:first-child {
+            display: block;
+        }
+
+        /* First child stays in flow to give the container its natural size */
+        #canvas img:first-child {
+            position: relative;
+        }
+
+        @font-face {
+            font-family: 'HKModular';
+            src: url('../Resources/Fonts/HKModular-Bold.otf') format('opentype');
+            font-weight: bold;
+        }
+
+        #canvas .label {
+            position: absolute;
+            font-family: 'HKModular', sans-serif;
+            font-weight: bold;
+            color: #fff;
+            white-space: nowrap;
+            text-align: center;
+            transform: translateX(-50%);
+        }
+
+        #canvas .sponsor {
+            color: #FFD700;
+        }
+
+        #canvas .render {
+            position: absolute;
+            width: auto;
+        }
+
+        /* Hide until all images are loaded */
+        #canvas.loading {
+            visibility: hidden;
+        }
+    
+        /* Fit-to-window preview scaling.
+           The layout is a fixed 1920-wide canvas: positions are %, but font sizes
+           and the artwork are absolute px. Shrinking the *window* would therefore
+           leave the text at full size over a clipped graphic, so the whole canvas
+           is scaled as one unit instead - text keeps its exact proportion to the
+           art. Only ever scales DOWN (see the script): at 1:1 or larger the
+           graphic is untouched, so a screenshot stays pixel-exact. */
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        #canvas {
+            transform-origin: top left;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="canvas" class="loading">
+        <!-- Background first so it renders behind everything -->
+        <img src="../Resources/Top_8_Images/Immortal Fight Night Top 5/IFN Background.png" alt=""/>
+        <img src="../Resources/Top_8_Images/Immortal Fight Night Top 5/IFN Top 5 Player Boxes.png" alt=""/>
+
+        <!-- Character renders (sit between the box layers and the text overlay) -->
+        <img id="place-1-render" class="render" style="top: 32%;  left: 2.5%;    height: 55%;" alt=""/>
+        <img id="place-2-render" class="render" style="top: 27%;  left: 30%;   height: 50%;" alt=""/>
+        <img id="place-3-render" class="render" style="top: 27%;  left: 57.5%;   height: 35.5%;" alt=""/>
+        <img id="place-4-render" class="render" style="top: 27%;  left: 79%;   height: 35.5%;" alt=""/>
+        <img id="place-5-render" class="render" style="top: 63%;  left: 69%;   height: 35.5%;" alt=""/>
+        <img id="place-6-render" class="render" style="top: 60%;  left: 78%;   height: 35.5%;" alt=""/>
+        <!-- <img id="place-7-render" class="render" style="top: 65%;  left: 75%;   height: 26%;" alt=""/> -->
+        <!-- <img id="place-8-render" class="render" style="top: 65%;  left: 83%;   height: 26%;" alt=""/> -->
+
+        <img src="../Resources/Top_8_Images/Immortal Fight Night Top 5/IFN Top 5 Text Boxes.png" alt=""/>
+        <img src="../Resources/Top_8_Images/Immortal Fight Night Top 5/IFN Top 5 Number Boxes.png" alt=""/>
+        <img src="../Resources/Top_8_Images/Immortal Fight Night Top 5/IFN Logos.png" alt=""/>
+
+        <!-- Event info -->
+        <span id="event-name"    class="label" style="top: 4%;    left: 50%;   font-size: 50px; color: yellow;"></span>
+        <span id="event-link"    class="label" style="top: 11%;   left: 50%;   font-size: 40px; color: yellow;"></span>
+        <span id="event-entrants"class="label" style="top: 16.5%; left: 50%;   font-size: 40px; color: yellow;"></span>
+        <span id="event-date"    class="label" style="top: 22%;   left: 50%;   font-size: 40px; color: yellow;"></span>
+
+        <!-- Placement numbers -->
+        <span id="place-1-num" class="label" style="top: 29.5%; left: 5.5%;    font-size: 100px;"></span>
+        <span id="place-2-num" class="label" style="top: 30%; left: 35%; font-size: 75px;"></span>
+        <span id="place-3-num" class="label" style="top: 30%; left: 60.8%; font-size: 75px;"></span>
+        <span id="place-4-num" class="label" style="top: 30%; left: 82%; font-size: 75px;"></span>
+        <span id="place-5-num" class="label" style="top: 65%;   left: 71%; font-size: 75px;"></span>
+        <span id="place-6-num" class="label" style="top: 64%;   left: 80.7%; font-size: 75px;"></span>
+        <!-- <span id="place-7-num" class="label" style="top: 67%;   left: 77.9%; font-size: 50px;"></span> -->
+        <!-- <span id="place-8-num" class="label" style="top: 67%;   left: 85.8%; font-size: 50px;"></span> -->
+
+        <!-- Player names -->
+        <span id="place-1-name" class="label" style="top: 88%;   left: 17%;    font-size: 60px;"></span>
+        <span id="place-2-name" class="label" style="top: 78%; left: 45%; font-size: 40px;"></span>
+        <span id="place-3-name" class="label" style="top: 55.8%; left: 67.5%; font-size: 40px;"></span>
+        <span id="place-4-name" class="label" style="top: 55.8%; left: 89%; font-size: 40px;"></span>
+        <span id="place-5-name" class="label" style="top: 91%;   left: 78%; font-size: 40px;"></span>
+        <span id="place-6-name" class="label" style="top: 89%;   left: 88%; font-size: 40px;"></span>
+        <!-- <span id="place-7-name" class="label" style="top: 89%;   left: 82.5%; font-size: 30px;"></span> -->
+        <!-- <span id="place-8-name" class="label" style="top: 89%;   left: 90.5%; font-size: 30px;"></span> -->
+
+        <!-- Sponsors -->
+        <span id="place-1-sponsor" class="label sponsor" style="top: 84%;   left: 17%;    font-size: 30px;"></span>
+        <span id="place-2-sponsor" class="label sponsor" style="top: 75.5%; left: 40%; font-size: 25px;"></span>
+        <span id="place-3-sponsor" class="label sponsor" style="top: 53.5%; left: 62%; font-size: 25px;"></span>
+        <span id="place-4-sponsor" class="label sponsor" style="top: 53.5%; left: 83.5%; font-size: 25px;"></span>
+        <span id="place-5-sponsor" class="label sponsor" style="top: 88.8%; left: 76%; font-size: 25px;"></span>
+        <span id="place-6-sponsor" class="label sponsor" style="top: 86.8%; left: 83.5%; font-size: 25px;"></span>
+        <!-- <span id="place-7-sponsor" class="label sponsor" style="top: 86.3%; left: 79%; font-size: 22px;"></span> -->
+        <!-- <span id="place-8-sponsor" class="label sponsor" style="top: 86.3%; left: 86.6%; font-size: 22px;"></span> -->
+    </div>
+
+    <script>
+        const DATA_FILE       = '../Top_8_Texts/Immortal Fight Night Top 8 HTML.txt';
+        const PLAYER_DB_FILE  = '../Resources/Player_database.csv';
+        const RENDER_DIR      = '../Resources/Character_Renders/Rivals_2_Full_Renders';
+
+        // Parse Top_8_Images.txt → { info: {}, placements: [] }
+        function parseDataFile(text) {
+            const info = {};
+            const placements = [];
+            for (const raw of text.split('\n')) {
+                const line = raw.trim();
+                if (!line || line.startsWith('#')) continue;
+                const colonIdx = line.indexOf(':');
+                if (colonIdx !== -1 && !/^\d/.test(line)) {
+                    const key = line.slice(0, colonIdx).trim().toLowerCase().replace(/\s+/g, '_');
+                    info[key] = line.slice(colonIdx + 1).trim();
+                    continue;
+                }
+                if (/^\d/.test(line)) {
+                    const [place, name, sponsor, charToken] = line.split(',').map(s => s.trim());
+                    const [character, skin] = splitCharSkin(charToken);
+                    placements.push({ place, name, sponsor, character, skin });
+                }
+            }
+            return { info, placements };
+        }
+
+        // Parse Player_database.csv → { players: {playerKey: {charKey: altStem}}, charDefaults: {charKey: defaultStem} }
+        function parsePlayerDB(text) {
+            const players = {};
+            const charDefaults = {};
+            const prefixRe = /^(T_[A-Za-z]+)_/;
+            for (const raw of text.split('\n')) {
+                const line = raw.trim();
+                if (!line || line.startsWith('#')) continue;
+                const parts = line.split(',').map(s => s.trim());
+                const playerName = parts[0];
+                if (!playerName) continue;
+                const chars = {};
+                const pinned = {};
+                for (let i = 1; i + 1 < parts.length; i += 2) {
+                    const charName = parts[i];
+                    let alt        = parts[i + 1];
+                    if (!charName) continue;
+                    // A character may be listed more than once to give the player
+                    // several skins. A leading '*' marks the preferred one; with no
+                    // star the first listed wins. The marker must never reach a path.
+                    const isPreferred = alt.startsWith('*');
+                    if (isPreferred) alt = alt.slice(1).trim();
+                    const charKey = charName.toLowerCase();
+                    if (!(charKey in chars) || (isPreferred && !pinned[charKey])) {
+                        chars[charKey] = alt;
+                        if (isPreferred) pinned[charKey] = true;
+                    }
+                    if (alt && alt.startsWith('T_') && alt.endsWith('_CSP') && !(charKey in charDefaults)) {
+                        const m = prefixRe.exec(alt);
+                        if (m) charDefaults[charKey] = m[1] + '_Default_Neutral_CSP';
+                    }
+                }
+                players[playerName.toLowerCase()] = chars;
+            }
+            // Random's renders are T_Ran_<Colour> with no _CSP, sharing Ranno's prefix,
+            // so it gets a fixed default instead of a derived one.
+            if (!('random' in charDefaults)) charDefaults['random'] = 'T_Ran_Black';
+            return { players, charDefaults };
+        }
+
+        // 'Kragg:Abyss Midnight' -> ['Kragg', 'Abyss Midnight'] -- the same per-set
+        // skin override the thumbnail VOD lines use. Character names never contain
+        // a colon, so splitting on the first one is unambiguous; skin labels may
+        // contain spaces, so everything after it is the label.
+        function splitCharSkin(token) {
+            const text = (token || '').trim();
+            const i = text.indexOf(':');
+            if (i === -1) return [text, ''];
+            return [text.slice(0, i).trim(), text.slice(i + 1).trim()];
+        }
+
+        // Friendly label -> render stem: the inverse of skin_utils.skin_label(),
+        // which is what the GUI's Skin picker writes. The T_Xxx prefix is read off
+        // a stem already known for the character, so a new character needs no table
+        // here. Last resort follows the same convention the render filenames do
+        // (first three letters, e.g. La Reina -> T_Lar).
+        function stemForLabel(characterName, label, playerDB, ownStem) {
+            const text = (label || '').trim();
+            if (/^T_/i.test(text)) return text;      // already a full stem
+            if (characterName.trim().toLowerCase() === 'random')
+                return `T_Ran_${text.replace(/\s+/g, '_')}`;
+            const known = ownStem || playerDB.charDefaults[characterName.toLowerCase()] || '';
+            const m = /^(T_[A-Za-z]+)_/.exec(known);
+            let prefix = m ? m[1] : '';
+            if (!prefix) {
+                const abbrev = characterName.replace(/\s+/g, '').slice(0, 3);
+                if (!abbrev) return '';
+                prefix = 'T_' + abbrev[0].toUpperCase() + abbrev.slice(1).toLowerCase();
+            }
+            return `${prefix}_${text.replace(/\s+/g, '_')}_CSP`;
+        }
+
+        // Returns both the path to use and the one to fall back to, so a skin that
+        // names no render on disk degrades to the player's usual render instead of
+        // blanking the slot. Precedence matches the thumbnails: line skin ->
+        // player's preferred -> character default.
+        function resolveRenderPath(playerName, characterName, playerDB, skinLabel) {
+            const playerKey = playerName.toLowerCase();
+            const charKey   = characterName.toLowerCase();
+            const ownStem   = playerDB.players[playerKey]?.[charKey] ?? null;
+            const altStem   = ownStem ?? playerDB.charDefaults[charKey] ?? null;
+            const fallback  = altStem ? `${RENDER_DIR}/${altStem}.png` : '';
+            if (!skinLabel) return { src: fallback, fallback };
+            const stem = stemForLabel(characterName, skinLabel, playerDB, ownStem);
+            return { src: stem ? `${RENDER_DIR}/${stem}.png` : fallback, fallback };
+        }
+
+        // Fits text within maxWidthPct/maxHeightPct of canvas: splits at last space
+        // first, then shrinks font. The widths are the geometric no-overlap limit,
+        // derived from the slots' own left%: each label is centred on its left%, so
+        // two neighbours may each claim half the gap between them -- hence a budget
+        // equal to the distance to the nearest label on the same row (capped by the
+        // canvas edge). They are deliberately NOT tuned tighter than that: the size
+        // set per slot in the GUI's layout config is what should show, and shrinking
+        // is a last resort for a tag long enough to collide. The old, tighter values
+        // only looked right while text was being measured in the fallback font (see
+        // fontsReady()) -- Arial is far narrower than HKModular Bold, so once the
+        // measuring was fixed every name shrank well below its configured size.
+        const SLOT_MAX_WIDTHS    = [0.274, 0.22, 0.22, 0.216, 0.216, 0.22, 0.9, 0.08];
+        const SLOT_MAX_HEIGHTS   = [0.07,  0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05];
+        const SLOT_ALLOW_WRAPPING = [false,  true, true, true, true, true, true, true];
+        // Every element fitText() has touched, with the arguments it was given,
+        // so the whole pass can be repeated once the real font has landed.
+        const fitted = new Map();
+        function refitAll() {
+            fitted.forEach((args, el) => fitText(el, args[0], args[1], args[2]));
+        }
+
+        function fitText(el, maxWidthPct, allowWrap = true, maxHeightPct = 1) {
+            if (!el) return;
+            const canvas     = document.getElementById('canvas');
+            // Never measure against a canvas that has no width yet: the shrink
+            // loop below would drive every label to its 8px floor.
+            if (!canvas || !canvas.offsetWidth) return;
+            fitted.set(el, [maxWidthPct, allowWrap, maxHeightPct]);
+
+            // Fitting is destructive -- it lowers the font size and may inject a
+            // line break -- so every pass has to start again from the untouched
+            // text at the untouched size. Without this a repeat pass could only
+            // ever shrink further, and a size measured against the wrong font
+            // metrics (see fontsReady()) could never be recovered.
+            if (el.dataset.fitBaseSize === undefined) {
+                el.dataset.fitBaseSize = parseFloat(el.style.fontSize) ||
+                                         parseFloat(getComputedStyle(el).fontSize) || 0;
+            }
+            if (el.dataset.fitBaseText === undefined) el.dataset.fitBaseText = el.textContent;
+            // The layout config may set white-space inline (the per-slot wrap
+            // checkbox), so restore what was there rather than clearing it.
+            if (el.dataset.fitBaseWs === undefined) el.dataset.fitBaseWs = el.style.whiteSpace;
+            const base = parseFloat(el.dataset.fitBaseSize);
+            el.textContent      = el.dataset.fitBaseText;
+            el.style.whiteSpace = el.dataset.fitBaseWs;
+            if (base) el.style.fontSize = base + 'px';
+            if (!el.textContent || !base) return;
+
+            const maxWidth   = canvas.offsetWidth  * maxWidthPct;
+            const maxHeight  = canvas.offsetHeight * maxHeightPct;
+
+            // The per-slot Wrap checkbox writes white-space:normal inline. A
+            // label is absolutely positioned with no width, so its shrink-to-fit
+            // box is as wide as the canvas allows and that declaration on its own
+            // never broke a line. Ticking the box means "put this name on more
+            // than one line", so the break is forced regardless of the width budget.
+            const baseWs = el.dataset.fitBaseWs || '';
+            const forceWrap = baseWs === 'normal' || baseWs === 'pre-line' || baseWs === 'pre-wrap';
+            let wrapped = false;
+            if ((allowWrap && el.scrollWidth > maxWidth) || forceWrap) {
+                const spaceIdx = el.textContent.lastIndexOf(' ');
+                if (spaceIdx !== -1) {
+                    const full = el.textContent;
+                    el.style.whiteSpace = 'pre-line';
+                    el.textContent = full.slice(0, spaceIdx) + '\n' + full.slice(spaceIdx + 1);
+                    wrapped = true;
+                }
+            }
+
+            // The height budget guards against a *wrapped* name spilling into the
+            // row below -- that is the only case it was ever there for. Applying
+            // it to a single line just fights the size set in the layout config:
+            // these budgets, like the widths, were implicitly tuned to the
+            // fallback font, and HKModular's line box is taller than Arial's, so
+            // once measuring was honest every name was pulled a few px under its
+            // configured size no matter how short the tag was.
+            let size = base;
+            // A wrap the user asked for is exempt from the height budget: that
+            // budget fits one line, so applying it to a deliberate two-line name
+            // shrinks it back down (28px -> 19px on the 5th slot) and undoes the
+            // very thing the checkbox was ticked for. The size is theirs to set.
+            while ((el.scrollWidth > maxWidth
+                    || (wrapped && !forceWrap && el.scrollHeight > maxHeight))
+                   && size > 8) {
+                size -= 1;
+                el.style.fontSize = size + 'px';
+            }
+        }
+
+        function populate({ info, placements }, playerDB) {
+            const set = (id, text) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.textContent = text ?? '';
+                // New text: drop the copy fitText() kept for re-fitting.
+                delete el.dataset.fitBaseText;
+            };
+
+            set('event-name',     info['event_name']);
+            set('event-link',     info['event_link']);
+            set('event-entrants', info['event_entrants']);
+            set('event-date',     info['event_date']);
+
+            placements.forEach(({ place, name, sponsor, character, skin }, i) => {
+                const slot = i + 1;
+                const maxW = SLOT_MAX_WIDTHS[i];
+                const maxH = SLOT_MAX_HEIGHTS[i];
+                const wrap = SLOT_ALLOW_WRAPPING[i];
+                set(`place-${slot}-num`,     place);
+                set(`place-${slot}-name`,    name);
+                fitText(document.getElementById(`place-${slot}-name`), maxW, wrap, maxH);
+                set(`place-${slot}-sponsor`, sponsor);
+                fitText(document.getElementById(`place-${slot}-sponsor`), maxW, wrap, maxH);
+
+                const renderEl = document.getElementById(`place-${slot}-render`);
+                if (renderEl && character) {
+                    const { src, fallback } = resolveRenderPath(name, character, playerDB, skin);
+                    // A mistyped skin would otherwise leave the slot empty with no
+                    // hint why. One retry only -- the handler clears itself, so a
+                    // fallback that is also missing cannot loop.
+                    renderEl.onerror = () => {
+                        renderEl.onerror = null;
+                        if (fallback && fallback !== src) renderEl.src = fallback;
+                    };
+                    renderEl.src = src;
+                }
+            });
+        }
+
+        // Image load gate — waits for the 4 static overlay images only
+        const canvas = document.getElementById('canvas');
+        const overlayImgs = canvas.querySelectorAll('img[src]');
+        // Resolves once every image has settled; also the "safe to measure" gate below.
+        const imagesReady = new Promise(resolve => {
+            let loaded = 0;
+            const onImgDone = () => {
+                if (++loaded === overlayImgs.length) {
+                    canvas.classList.remove('loading');
+                    resolve();
+                }
+            };
+            if (!overlayImgs.length) { canvas.classList.remove('loading'); return resolve(); }
+            overlayImgs.forEach(img => {
+                if (img.complete) onImgDone();
+                else { img.addEventListener('load', onImgDone); img.addEventListener('error', onImgDone); }
+            });
+        });
+
+        // fitText() shrinks a name until it fits canvas.offsetWidth * slot%. The
+        // canvas takes its width from the background image, so before that image
+        // loads the width is 0, every name overflows a zero budget, and the loop
+        // runs all the way down to its 8px floor -- a cold load rendered unreadable
+        // text while a reload (images cached) looked fine. The webfont matters for
+        // the same reason: fallback metrics measure the wrong width. Wait for both.
+        //
+        // document.fonts.ready is not enough on its own: it waits only for faces
+        // the page has already *asked* for, and at this point every label is
+        // still empty, so nothing on the page uses the webfont yet and it
+        // resolves immediately against the fallback. populate() then measured
+        // with fallback metrics -- wider than the real face -- and shrank names
+        // several px too far; the mis-fit only became visible once the real face
+        // swapped in, and only when it was not already warm in the cache, which
+        // is exactly why the preview disagreed with OBS intermittently. Ask for
+        // each face the labels actually use, then wait.
+        function fontsReady() {
+            if (!document.fonts) return Promise.resolve();
+            const specs = new Set();
+            document.querySelectorAll('#canvas .label').forEach(el => {
+                const cs = getComputedStyle(el);
+                specs.add(`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`);
+            });
+            return Promise.all([...specs].map(s => document.fonts.load(s).catch(() => {})))
+                .then(() => document.fonts.ready)
+                .catch(() => {});
+        }
+
+        const layoutReady = Promise.all([imagesReady, fontsReady()]);
+
+        // Fetch both files in parallel, then populate
+        // Note: requires a local HTTP server (e.g. `python -m http.server`) — fetch() is blocked on file://
+        Promise.all([
+            fetch(DATA_FILE).then(r => r.text()),
+            fetch(PLAYER_DB_FILE).then(r => r.text()),
+            layoutReady,
+        ])
+        .then(([dataText, dbText]) => {
+            const data     = parseDataFile(dataText);
+            const playerDB = parsePlayerDB(dbText);
+            populate(data, playerDB);
+            // Belt and braces: should a face still settle after the gate above
+            // (a slow disk, a face the gate could not name), fit once more from
+            // the stored originals instead of leaving the mis-measured sizes.
+            if (document.fonts) {
+                document.fonts.ready.then(() => requestAnimationFrame(refitAll));
+            }
+        })
+        .catch(err => console.error('Could not load data files:', err));
+    </script>
+
+
+    <!-- fit-to-window: scale the canvas down so the whole graphic fits the window -->
+    <script>
+        (function () {
+            const canvas = document.getElementById('canvas');
+            if (!canvas) return;
+
+            function fit() {
+                // offsetWidth/Height are layout values, so they are unaffected by
+                // the transform we set here -- no feedback loop with the observer.
+                const w = canvas.offsetWidth, h = canvas.offsetHeight;
+                const vw = window.innerWidth, vh = window.innerHeight;
+                // Bail on a viewport we cannot measure yet: scaling by 0 would
+                // blank the page rather than merely misfit it.
+                if (!w || !h || !vw || !vh) return;
+                // Never scale above 1: upscaling a 1920px graphic only blurs it.
+                // Anchored at the origin rather than centred, so the graphic always
+                // starts at (0, 0) -- that is what lets an exported capture be
+                // cropped from the corner without knowing the browser's viewport.
+                const scale = Math.min(1, vw / w, vh / h);
+                canvas.style.transform = 'scale(' + scale + ')';
+            }
+
+            window.addEventListener('resize', fit);
+            window.addEventListener('load', fit);
+            document.addEventListener('DOMContentLoaded', fit);
+            // The canvas takes its size from the background image, so re-fit when
+            // that lands -- and again when the webfont changes the text metrics.
+            if (window.ResizeObserver) {
+                new ResizeObserver(fit).observe(canvas);
+                // The viewport itself: covers a view that is created hidden and
+                // shown later (the GUI's embedded preview), where nothing else
+                // fires and the page would sit unscaled at 1:1.
+                new ResizeObserver(fit).observe(document.documentElement);
+            }
+            if (document.fonts) document.fonts.ready.then(fit);
+            fit();
+        })();
+    </script>
+
+</body>
+</html>
