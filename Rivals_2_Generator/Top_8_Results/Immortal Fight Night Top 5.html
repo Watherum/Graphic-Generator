@@ -95,7 +95,7 @@
         <img id="place-2-render" class="render" style="top: 27%;  left: 30%;   height: 50%;" alt=""/>
         <img id="place-3-render" class="render" style="top: 27%;  left: 57.5%;   height: 35.5%;" alt=""/>
         <img id="place-4-render" class="render" style="top: 27%;  left: 79%;   height: 35.5%;" alt=""/>
-        <img id="place-5-render" class="render" style="top: 63%;  left: 69%;   height: 35.5%;" alt=""/>
+        <img id="place-5-render" class="render" style="top: 63%;  left: 67%;   height: 35.5%;" alt=""/>
         <img id="place-6-render" class="render" style="top: 60%;  left: 78%;   height: 35.5%;" alt=""/>
         <!-- <img id="place-7-render" class="render" style="top: 65%;  left: 75%;   height: 26%;" alt=""/> -->
         <!-- <img id="place-8-render" class="render" style="top: 65%;  left: 83%;   height: 26%;" alt=""/> -->
@@ -248,7 +248,11 @@
             const playerKey = playerName.toLowerCase();
             const charKey   = characterName.toLowerCase();
             const ownStem   = playerDB.players[playerKey]?.[charKey] ?? null;
-            const altStem   = ownStem ?? playerDB.charDefaults[charKey] ?? null;
+            // A character nobody in Player_database.csv plays yet (a new release)
+            // has no charDefaults entry; derive its neutral default from the
+            // render naming convention rather than leaving the slot blank.
+            const altStem   = ownStem ?? playerDB.charDefaults[charKey]
+                              ?? (stemForLabel(characterName, 'Default Neutral', playerDB, null) || null);
             const fallback  = altStem ? `${RENDER_DIR}/${altStem}.png` : '';
             if (!skinLabel) return { src: fallback, fallback };
             const stem = stemForLabel(characterName, skinLabel, playerDB, ownStem);

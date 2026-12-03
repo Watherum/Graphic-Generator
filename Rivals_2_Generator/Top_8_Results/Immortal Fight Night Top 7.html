@@ -248,7 +248,11 @@
             const playerKey = playerName.toLowerCase();
             const charKey   = characterName.toLowerCase();
             const ownStem   = playerDB.players[playerKey]?.[charKey] ?? null;
-            const altStem   = ownStem ?? playerDB.charDefaults[charKey] ?? null;
+            // A character nobody in Player_database.csv plays yet (a new release)
+            // has no charDefaults entry; derive its neutral default from the
+            // render naming convention rather than leaving the slot blank.
+            const altStem   = ownStem ?? playerDB.charDefaults[charKey]
+                              ?? (stemForLabel(characterName, 'Default Neutral', playerDB, null) || null);
             const fallback  = altStem ? `${RENDER_DIR}/${altStem}.png` : '';
             if (!skinLabel) return { src: fallback, fallback };
             const stem = stemForLabel(characterName, skinLabel, playerDB, ownStem);

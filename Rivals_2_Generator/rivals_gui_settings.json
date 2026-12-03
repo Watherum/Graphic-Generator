@@ -1,25 +1,25 @@
 {
   "last_event_nums": {
-    "Immortal Fight Night": "298",
-    "Straight Into The Abyss": "70"
+    "Immortal Fight Night": "304",
+    "Straight Into The Abyss": "76"
   },
   "abbrevs": {
     "Immortal Fight Night": "IFN",
     "Straight Into The Abyss": "SITA"
   },
-  "last_thumb_series": "Immortal Fight Night",
+  "last_thumb_series": "Straight Into The Abyss",
   "last_posts_series": "Straight Into The Abyss",
   "posts_cfg": {
     "Straight Into The Abyss": {
-      "next_date": "2026-10-21",
+      "next_date": "2026-12-09",
       "next_link": "https://start.gg/SITA",
-      "vods": "https://www.youtube.com/playlist?list=PLMYrULJx9Aak",
+      "vods": "https://www.youtube.com/playlist?list=PLN0kgChjlM9k",
       "has_next": true
     },
     "Immortal Fight Night": {
       "next_date": "2026-06-12",
       "next_link": "https://start.gg/UIFN",
-      "vods": "",
+      "vods": "https://www.youtube.com/playlist?list=PLMq4lZizuK4I",
       "has_next": false
     },
     "Super Fusion": {

@@ -54,7 +54,7 @@ PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 # derive_char_code). Add an entry only when the wiki does something the filenames
 # cannot tell us -- e.g. a character page with no CSPs uploaded yet.
 CHAR_CODES = {
-    "Absa": "Abs", "Armando": "Arm", "Clairen": "Cla", "Etalus": "Eta",
+    "Absa": "Abs", "Armando": "Arm", "Burnette": "Bur", "Clairen": "Cla", "Etalus": "Eta",
     "Fleet": "Fle", "Forsburn": "For", "Galvan": "Gal", "Gouie": "Gou",
     "Kragg": "Kra", "La Reina": "Lar", "Loxodont": "Lox", "Maypul": "May",
     "Olympia": "Oly", "Orcane": "Orc", "Ranno": "Ran", "Slade": "Sla",
@@ -63,7 +63,7 @@ CHAR_CODES = {
 
 # Used only if wiki discovery returns something implausible.
 FALLBACK_CHARACTERS = (
-    "Absa", "Clairen", "Etalus", "Fleet", "Forsburn", "Galvan", "Gouie",
+    "Absa", "Burnette", "Clairen", "Etalus", "Fleet", "Forsburn", "Galvan", "Gouie",
     "Kragg", "La Reina", "Loxodont", "Maypul", "Olympia", "Orcane", "Ranno",
     "Slade", "Wrastor", "Zetterburn",
 )
@@ -137,8 +137,16 @@ def discover_characters() -> List[str]:
         return {t[len(PAGE_PREFIX):-len(tail)] for t in titles
                 if t.startswith(PAGE_PREFIX) and t.endswith(tail)}
 
-    candidates = tops & children_named("Data") & children_named("Matchups")
+    with_data = tops & children_named("Data")
+    candidates = with_data & children_named("Matchups")
     names = sorted(n.replace("_", " ") for n in candidates if n)
+
+    # A brand-new character gets its page and /Data before anyone writes
+    # /Matchups (Burnette at launch), so /Data alone is let in when CSP uploads
+    # exist under the character's code. RoA2/Items fails that: no T_Ite_ CSPs.
+    names += _new_characters_with_csps(
+        sorted(n.replace("_", " ") for n in with_data - candidates if n), names)
+    names.sort()
 
     if len(names) < 10:
         print(f"  Discovery returned only {len(names)} character(s); using fallback list.")
@@ -187,6 +195,30 @@ def char_code(display_name: str, page_images: Iterable[str] | None = None) -> st
         if derived:
             return derived
     return guess_char_code(display_name)
+
+
+def _new_characters_with_csps(pending: List[str], known: List[str]) -> List[str]:
+    """Those of `pending` (pages with /Data but no /Matchups) that have CSP uploads.
+
+    The page itself cannot tell us -- a new character's page embeds no CSPs yet --
+    so the code comes from CHAR_CODES or the naming guess, and the uploads decide.
+    A guessed code already owned by a known character is refused, so a newcomer
+    whose name starts like an existing one cannot claim that character's renders.
+    """
+    taken = {CHAR_CODES[n] for n in known if n in CHAR_CODES}
+    found: List[str] = []
+    for name in pending:
+        code = CHAR_CODES.get(name) or guess_char_code(name)
+        if code in taken:
+            continue
+        try:
+            files = list_prefix_images(code)
+        except Exception as exc:
+            print(f"  [warn] could not check {name} for CSP uploads: {exc}")
+            continue
+        if any(CSP_PREFIX_RE.match(f) for f in files):
+            found.append(name)
+    return found
 
 
 def list_page_images(slug: str) -> Dict[str, str]:
